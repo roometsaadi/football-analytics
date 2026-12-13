@@ -1,0 +1,5 @@
+kloppy>=3.19
+polars>=1.0
+pyarrow
+duckdb>=1.1
+mcp>=2

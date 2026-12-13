@@ -1,0 +1,17 @@
+# Andmed ei käi gitti: suured ja ehitatavad skriptiga uuesti
+data/
+*.duckdb
+*.duckdb.wal
+*.parquet
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+
+# OS / redaktor
+.DS_Store
+.idea/
+.vscode/
