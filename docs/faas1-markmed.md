@@ -58,3 +58,15 @@ Väravad: 5' Jelacic (BRI), 32' Mauk (ADE, kiire vastarünnak), 42' O'Shea (BRI,
 - Tsenderduse hetkel 10 kaitsjat vs 6 ründajat alal, aga Clough 3,9 m ja Mauk 5,6 m vaba, mõlema lähim kaitsja C. Brown
   (üks kaitsja kahe jooksja vahel). Clough lõi esimese löögi järel kordusvise.
 - Brisbane'i kaitseliin jooksis tagasi ~20 m, tipp 18–23 km/h (mitte sprint); keskkaitsjad pildil ainult 37–46% ajast.
+
+## Samm 6 – matširaport (StatsBomb, 2022 MM finaal)
+- Plaan McKay Johnsi kursuse Project 1 järgi: söötude võrgud + tabel + löögikaardid + xG voog ühel lehel.
+- LÕKS: kloppy tuletab ühest StatsBombi sündmusest lisasündmusi (`out-…` palli väljaminek, `duel-…`,
+  `interception-…`, vea juures kaart sama id-ga) ja annab neile SAMA toor-JSON-i. Ilma filtrita oli lööke
+  31 asemel 39 ja osa löökide asukohaks tuli värava joon. Reegel: hoia ainult sündmus, mille id = toor-JSON-i id.
+  Kontroll StatsBombi toorfaili vastu: 4386 sündmust, löögid 20 + 10, xG 2,76 ja 2,27 → klapib.
+- StatsBombi `minute` on 0-põhine (22 = 23. minut). Lisaaeg: 45+2 kuju.
+- Pidev aeg (`match_minute`): iga periood algab eelmise TEGELIKU lõpu pealt → lisaaeg ei kattu järgmise poolajaga.
+- StatsBombis ründab tegutsev meeskond alati +x suunas (nagu SkillCorneri sündmustes).
+- Prantsusmaa 1. vahetus 41' → söötude võrk lühikesest ajast; raport ütleb selle ise välja.
+- Kumulatiivse xG voos on penaltid sees, löögikaardil mitte (tabelis mõlemad read).

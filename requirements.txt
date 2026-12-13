@@ -3,3 +3,5 @@ polars>=1.0
 pyarrow
 duckdb>=1.1
 mcp>=2
+matplotlib>=3.8
+mplsoccer>=1.4

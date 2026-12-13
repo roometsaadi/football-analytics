@@ -3,6 +3,7 @@ data/
 *.duckdb
 *.duckdb.wal
 *.parquet
+reports/
 
 # Python
 __pycache__/

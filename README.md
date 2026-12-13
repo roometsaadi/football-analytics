@@ -33,6 +33,8 @@ ai/mcp_server.py       samad tööriistad Claude'ile (MCP)
 | `pipeline/step4_duckdb.py` | DuckDB: tabelid, vaated, `snapshot(frame)`, eestikeelsed kirjeldused |
 | `ai/football_tools.py` | 8 tööriista (allpool) |
 | `ai/mcp_server.py` | MCP-server |
+| `pipeline/sb_load.py` | StatsBombi sündmused → `raw_statsbomb.*` + `report.*` |
+| `report/match_report.py` | Matširaport ühel lehel (PNG) |
 | `docs/faas1-markmed.md` | Lõksud, andmekvaliteet, testküsimuse vastus |
 
 ## Käivitamine
@@ -73,6 +75,25 @@ Võrdle vastust failiga `docs/faas1-markmed.md` (esimene hindamiskomplekti test)
 | `marking` | Iga ründaja lähim kaitsja ja kaugus |
 | `recovery_runs` | Tagasijooksud: kaugus oma väravast, kiirused |
 | `player_physical` | Mängija füüsilised näitajad |
+
+## Matširaport (StatsBomb)
+
+Üks lehekülg ühe mängu kohta: söötude võrgud, statistikatabel, löögikaardid ja xG voog.
+Demo: 2022 MM finaal (StatsBomb Open Data, mäng 3869685).
+
+```bash
+python pipeline/sb_load.py 3869685      # sündmused -> raw_statsbomb.* + report.*
+python report/match_report.py 3869685   # -> reports/match_report_3869685.png
+```
+
+![Matširaport](docs/img/match_report_3869685.png)
+
+- Iga graafik on eraldi funktsioon (`shotmap`, `xg_flow`, `pass_network`, `stats_table`), mis joonistab
+  etteantud `ax`-ile ja tagastab märkused selle kohta, mida välja jäeti. Need kuvatakse lehe allservas.
+- Analüütiku reeglid koodis: penaltid löögikaardilt välja, söötude võrk kuni 1. vahetuseni ja joon ainult
+  ≥ 4 söödu korral, söödud tulemusega `Unknown` välja, penaltiseeria välja.
+- `report.*` skeemis mahub mitu mängu kõrvuti (laadimine kustutab ainult sama mängu read).
+- Koordinaadid samad mis `main`-skeemis: meetrid, (0,0) keskel.
 
 ## Teadaolevad puudused (järgmine versioon)
 
