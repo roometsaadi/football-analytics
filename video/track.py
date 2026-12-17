@@ -1,10 +1,14 @@
-"""Ühe mängija jälgimine särgi värvi järgi, alustades ühest klikist.
+"""Ühe mängija rada pikslites, alustades ühest klikist.
 
-    python video/track.py video/klipid/correa_3005.json [--kaamera auto|kasitsi]
+    python video/track.py video/klipid/correa_3005.json [--meetod varv|sam] [--kaamera auto|kasitsi]
 
-Sisend seadistusfailist: klikk (kaader, x, y) mängija särgil ja särgi värvireegel.
-Kaamerat kasutatakse ainult otsinguala leidmiseks (kus mängija meetrites olla võiks).
-Väljund: <töökaust>/rada.csv (kaader, nähtav, särgi kese ja kast pikslites) ja kontroll.jpg.
+varv  särgi värvi järgi (seadistusfailist klikk ja värvireegel). Kaamerat kasutatakse ainult
+      otsinguala leidmiseks. Mõõtepunkt: särgi ülaserv (õlajoon) 1,45 m kõrgusel.
+sam   SAM 3 maskidest (enne: sam_track.py). Kaamerat ega särgi värvi ei kasuta.
+      Mõõtepunkt (--sam-punkt): ola = kasti ülaservast 19% allpool, 1,45 m (vaikimisi);
+      jalad = kasti alaserv, 0 m; pea = kasti ülaserv, 1,80 m.
+      19% = (1,80 - 1,45) / 1,80, eeldusel et mängija on ~1,80 m (oletus, jooksuasend madaldab).
+Väljund: <töökaust>/rada.csv (kaader, nähtav, kese, kast, mõõtepunkt mp_x, mp_y, mp_z).
 """
 import argparse, csv
 import cv2, numpy as np
@@ -73,21 +77,42 @@ def kontrollpilt(IM, kam, pts, box, fail):
     cv2.imwrite(str(fail), np.vstack([np.hstack(T[k:k + 6]) for k in range(0, len(T), 6)]))
 
 
+OLA_Z = 1.45
+SAM_PUNKT = {'ola': (.19, OLA_Z), 'jalad': (1., 0.), 'pea': (0., 1.80)}
+SAM_MIN_OSA = .4    # mask väiksem kui 40% mediaanist -> mängija varjus, kaader välja
+
+
+def rada_samist(w, punkt):
+    with open(w / 'sam_kastid.csv') as fh: K = [r for r in csv.DictReader(fh)]
+    med = np.median([float(r['px']) for r in K if float(r['px']) > 0]); osa, z = SAM_PUNKT[punkt]; read = {}
+    for r in K:
+        px = float(r['px'])
+        if px < SAM_MIN_OSA * med: continue
+        x0, y0, x1, y1 = (float(r[k]) for k in ('x0', 'y0', 'x1', 'y1'))
+        read[int(r['frame'])] = [float(r['cx']), float(r['cy']), x0, y0, x1, y1, px, float(r['cx']), y0 + osa * (y1 - y0), z]
+    return read
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('seadistus'); ap.add_argument('--kaamera', default='auto', choices=['auto', 'kasitsi'])
+    ap.add_argument('--meetod', default='varv', choices=['varv', 'sam'])
+    ap.add_argument('--sam-punkt', default='ola', choices=list(SAM_PUNKT))
     ap.add_argument('--too'); ap.add_argument('--algkiirus', default='0,0', help='esialgne liikumine m/kaader (x,y), vaikimisi 0,0')
     A = ap.parse_args()
     cfg = c.lae(A.seadistus); w = c.too_kaust(cfg, A.too); F = c.kaadrid(cfg, w)
-    kam = c.Kaamera.lae(c.kaamera_fail(w, A.kaamera)); IM = [cv2.imread(f) for f in F]
-    pts, box, npx = jalgi(IM, kam, cfg, [float(v) for v in A.algkiirus.split(',')])
+    if A.meetod == 'sam':
+        read = rada_samist(w, A.sam_punkt)
+    else:
+        kam = c.Kaamera.lae(c.kaamera_fail(w, A.kaamera)); IM = [cv2.imread(f) for f in F]
+        pts, box, npx = jalgi(IM, kam, cfg, [float(v) for v in A.algkiirus.split(',')])
+        read = {i: [*(float(v) for v in pts[i]), *box[i], npx[i], float(pts[i][0]), box[i][1], OLA_Z] for i in pts}
+        kontrollpilt(IM, kam, pts, box, w / 'kontroll.jpg')
     with open(w / 'rada.csv', 'w', newline='') as fh:
-        wr = csv.writer(fh); wr.writerow(['clip_id', 'frame', 'visible', 'x_px', 'y_px', 'box_x0', 'box_y0', 'box_x1', 'box_y1', 'px'])
+        wr = csv.writer(fh); wr.writerow(['clip_id', 'frame', 'visible', 'x_px', 'y_px', 'box_x0', 'box_y0', 'box_x1', 'box_y1', 'px', 'mp_x', 'mp_y', 'mp_z'])
         for i in range(len(F)):
-            if i in pts: wr.writerow([cfg['clip_id'], i, 1, *(float(v) for v in pts[i]), *box[i], npx[i]])
-            else: wr.writerow([cfg['clip_id'], i, 0, '', '', '', '', '', '', ''])
-    kontrollpilt(IM, kam, pts, box, w / 'kontroll.jpg')
-    print('leitud', len(pts), '/', len(F), 'kaadris ->', w / 'rada.csv')
+            wr.writerow([cfg['clip_id'], i, 1, *read[i]] if i in read else [cfg['clip_id'], i, 0] + [''] * 10)
+    print(A.meetod, ': leitud', len(read), '/', len(F), 'kaadris ->', w / 'rada.csv')
 
 
 if __name__ == '__main__':

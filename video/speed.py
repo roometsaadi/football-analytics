@@ -2,7 +2,7 @@
 
     python video/speed.py video/klipid/correa_3005.json [--kaamera auto|kasitsi]
 
-Reeglid: mõõtepunkt on õlajoon 1,45 m kõrgusel (särgi kese x, särgi ülaserv y),
+Reeglid: mõõtepunkt tuleb track.py-st (vaikimisi õlajoon 1,45 m kõrgusel),
 asukoht silutakse 1 s aknaga (kohalik ruutfunktsioon), tippkiirus = suurim 0,5 s keskmine,
 üle 12 m/s = viga (märgitakse hoiatusena, numbreid ei muudeta).
 
@@ -16,7 +16,6 @@ import argparse, csv, json
 import numpy as np
 import common as c
 
-OLA_Z = 1.45      # m
 SILUMINE_S = 1.0
 TIPP_AKEN_S = (.5, 1.)
 MAX_MS = 12.
@@ -40,8 +39,9 @@ def silu(t, X, w):
 def arvuta(cfg, kam, rada):
     nah = [r for r in rada if r['visible'] == '1']
     k = np.array([int(r['frame']) for r in nah]); t, t_video = c.kaadri_aeg(cfg, k)
-    U = np.array([[float(r['x_px']), float(r['box_y0'])] for r in nah])      # õlajoon
-    X = np.array([kam.back(i, u[None], OLA_Z)[0][:2] for i, u in zip(k, U)])
+    U = np.array([[float(r['mp_x']), float(r['mp_y'])] for r in nah])        # mõõtepunkt (track.py)
+    Z = np.array([float(r['mp_z']) for r in nah])
+    X = np.array([kam.back(i, u[None], z)[0][:2] for i, u, z in zip(k, U, Z)])
     S, V = silu(t, X, SILUMINE_S)
     ip = lambda q: np.array([np.interp(q, t, S[:, 0]), np.interp(q, t, S[:, 1])])
     a, b = c.moote_loik_klipis(cfg)
