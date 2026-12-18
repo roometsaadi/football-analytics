@@ -18,7 +18,10 @@ Täielik taust ja etapid: `docs/` ja üleandmisdokument HANDOFF.md (Roometi käe
 - Tööriistad ja PnLCalib: `~/jalgpall-video` (paigaldus `video/paigalda.sh`). PnLCalib on GPL: hoia eraldi, käivita eraldi protsessina.
 - Klipid: `~/Desktop/paide-klipid/`. Aeg täisvideos = SkillCorneri `frame / 10`. Ekraanikella ära kasuta.
 - Selles Macis pole Homebrew'd: Python 3.12 on `uv`-ga (`~/.local/bin/python3.12`), ffmpeg on `imageio-ffmpeg` paketist, link `~/jalgpall-video/bin/ffmpeg`.
+- **Üks käsk (etapp 4):** `~/jalgpall-video/venv/bin/python video/mooda.py VIDEO.mp4 --algus S --lopp S --klikk x,y`
+  (`--eelvaade` annab ruudustikuga kaadri kliki leidmiseks; ilma `--klikk`-ita avaneb klõpsamisaken). ~18 min jooksu kohta Macis.
+- Mängija tuvastamine SkillCorneri järgi: `video/sc_asukoht.py` (SC sündmuste x/y -> pikslid). SC failid on `~/Downloads/`, mitte Gitis.
 - Ahel (klipi seadistus `video/klipid/<clip_id>.json`, väljund `~/jalgpall-video/work/<clip_id>/`, repo-väline):
-  `calibrate.py` → `track.py` → `speed.py` → `render.py`; `evaluate.py` võrdleb SkillCorneriga (viited `~/jalgpall-video/andmed/`, mitte Gitis).
+  `calibrate.py` → `sam_track.py` → `track.py --meetod sam` → `speed.py` → `render.py`; `evaluate.py` võrdleb SkillCorneriga (viited `~/jalgpall-video/andmed/`, mitte Gitis).
 - Test (~2 min, puhtas kaustas): `~/jalgpall-video/venv/bin/python -m pytest video/test_moodikud.py -v`
 - `video/katse/` on etapi 0 algne katse kood, ainult võrdluseks.

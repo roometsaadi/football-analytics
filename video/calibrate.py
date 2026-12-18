@@ -70,7 +70,8 @@ def pnlcalib(F, w, seade, uuesti):
         print('PnLCalib: kasutan olemasolevat', out)
     else:  # GPL: eraldi protsess, enda kaustast
         kood = pathlib.Path(__file__).parent / "pnl_jooks.py"
-        subprocess.run([str(c.PYTHON), str(kood), str(w / "f"), str(out), str(PNL_SAMM), seade], cwd=c.PNLCALIB, check=True)
+        with c.gpu_lukk('PnLCalib') if seade != 'cpu' else c.contextlib.nullcontext():
+            subprocess.run([str(c.PYTHON), str(kood), str(w / "f"), str(out), str(PNL_SAMM), seade], cwd=c.PNLCALIB, check=True)
     return pickle.load(open(out, 'rb'))
 
 

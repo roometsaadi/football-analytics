@@ -56,7 +56,8 @@ def main():
     ap.add_argument('--tapsus', default='float16', choices=['float32', 'bfloat16', 'float16'], help='arvutuse täpsus')
     A = ap.parse_args()
     cfg = c.lae(A.seadistus); w = c.too_kaust(cfg, A.too); F = c.kaadrid(cfg, w); kl = cfg['klikk']
-    maskid, skoor, info = jalgi(F, kl['kaader'], kl['x'], kl['y'], A.seade, getattr(torch, A.tapsus))
+    with c.gpu_lukk('SAM'):
+        maskid, skoor, info = jalgi(F, kl['kaader'], kl['x'], kl['y'], A.seade, getattr(torch, A.tapsus))
     np.savez_compressed(w / 'sam_maskid.npz', maskid=np.packbits(maskid, axis=-1), kuju=np.array(maskid.shape), skoor=skoor)
     kirjuta_kastid(w / 'sam_kastid.csv', maskid, skoor)
     (w / 'sam_info.json').write_text(json.dumps(info, ensure_ascii=False, indent=1))

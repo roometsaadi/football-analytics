@@ -4,7 +4,7 @@ Kaameramudel: kaamera seisab paigal (asukoht C meetrites), igas kaadris muutuvad
 pan, tilt, roll ja fookuskaugus f (tuhandetes pikslites). Väljaku nullpunkt on keskel,
 x piki väljakut, y risti, z üles.
 """
-import glob, json, os, pathlib, shutil, subprocess
+import contextlib, fcntl, glob, json, os, pathlib, shutil, subprocess, time
 import numpy as np
 
 JUUR = pathlib.Path.home() / "jalgpall-video"
@@ -67,6 +67,23 @@ def moote_loik_klipis(cfg):
 
 def skaala(w, h):
     return w / 854, h / 480
+
+
+@contextlib.contextmanager
+def gpu_lukk(nimi=''):
+    """Üks graafikakaardi töö korraga. Kaks samaaegset SAM-i/PnLCalibi jooksu Maci graafikakaardil
+    katkesid veaga 'Impacting Interactivity' (18.12.2026); teine töö ootab järjekorras."""
+    VAIKE_TOO.mkdir(parents=True, exist_ok=True)
+    fh = open(VAIKE_TOO / '.graafikakaart.lukk', 'w')
+    try:
+        fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print(f'Graafikakaart on teise mõõtmisega hõivatud, {nimi} ootab järjekorras...', flush=True); t = time.time()
+        fcntl.flock(fh, fcntl.LOCK_EX); print(f'...järg käes {time.time() - t:.0f} s pärast', flush=True)
+    try:
+        yield
+    finally:
+        fcntl.flock(fh, fcntl.LOCK_UN); fh.close()
 
 
 # ---------- kaameramudel ----------
