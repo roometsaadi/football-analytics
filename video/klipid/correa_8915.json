@@ -1,0 +1,25 @@
+{
+ "clip_id": "correa_8915",
+ "video": "~/Desktop/paide-klipid/correa_8915.mp4",
+ "klipi_algus_s": 8496.0,
+ "loike_algus_klipis_s": 4.1,
+ "loike_kestus_s": 7.4,
+ "fps": 30,
+ "moote_loik_s": [
+  8500.6,
+  8506.5
+ ],
+ "klikk": {
+  "kaader": 15,
+  "x": 617,
+  "y": 103
+ },
+ "sark": {
+  "tuup": "punane",
+  "r_g_kordaja": 1.45,
+  "r_g_lisa": 8,
+  "r_b_kordaja": 1.2,
+  "r_min": 45
+ },
+ "markus": "Mõõtelõik = SkillCorner off_ball_run 85006-85065, attacking_side right_to_left: algus (-17.77,-7.77) -> väljakul (17.77, 7.77) m, lõpp (21.16,-30.15) -> (-21.16, 30.15) m. Klikk: kaader 15, SkillCorneri algus langes AJEL-i mängija jalgadele (kaugemal äärejoonel)."
+}

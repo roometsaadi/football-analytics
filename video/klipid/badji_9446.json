@@ -1,0 +1,19 @@
+{
+ "clip_id": "badji_9446",
+ "video": "~/Desktop/paide-klipid/badji_9446.mp4",
+ "klipi_algus_s": 8827.0,
+ "loike_algus_klipis_s": 3.8,
+ "loike_kestus_s": 7.9,
+ "fps": 30,
+ "moote_loik_s": [
+  8831.3,
+  8837.7
+ ],
+ "klikk": {
+  "kaader": 15,
+  "x": 401,
+  "y": 197
+ },
+ "sark": null,
+ "markus": "Mõõtelõik = SkillCorner off_ball_run 88313-88377, attacking_side left_to_right: algus (-40.59, 7.41), lõpp (-2.87, 31.22) m. Klikk: kaader 15, lähim Casa (roheline) mängija ~36 px SkillCorneri punktist; lõpp-punkt langeb samuti Casa mängijale. Särk roheline: värvijälgija (punane) ei sobi, ainult SAM."
+}

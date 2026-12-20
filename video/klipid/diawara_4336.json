@@ -1,0 +1,25 @@
+{
+ "clip_id": "diawara_4336",
+ "video": "~/Desktop/paide-klipid/diawara_4336.mp4",
+ "klipi_algus_s": 4737.0,
+ "loike_algus_klipis_s": 3.9,
+ "loike_kestus_s": 8.3,
+ "fps": 30,
+ "moote_loik_s": [
+  4741.4,
+  4748.2
+ ],
+ "klikk": {
+  "kaader": 135,
+  "x": 667,
+  "y": 325
+ },
+ "sark": {
+  "tuup": "punane",
+  "r_g_kordaja": 1.45,
+  "r_g_lisa": 8,
+  "r_b_kordaja": 1.2,
+  "r_min": 45
+ },
+ "markus": "Mõõtelõik = SkillCorneri frame_physical_start 47414 ... frame_end 47482 (frame/10). Klikk valitud SkillCorneri asukoha järgi: sündmuse algus 4745,4 s, (5,99; -22,13) m -> sc_asukoht.py kaader 135, lähim AJEL-i mängija särk (667, 325)."
+}
